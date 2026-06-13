@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from langchain_community.utilities import SQLDatabase
 from langchain_community.agent_toolkits import SQLDatabaseToolkit
 from langchain.agents import create_agent
-from langchain_anthropic import ChatAnthropic
+from langchain_openai import ChatOpenAI  # ← 改这里
 from rich.console import Console
 from rich.panel import Panel
 
@@ -48,10 +48,12 @@ def create_sql_agent():
         sample_rows_in_table_info=3
     )
 
-    # Initialize Claude Sonnet 4.5
-    model = ChatAnthropic(
-        model="claude-sonnet-4-5-20250929",
-        temperature=0
+    # Initialize Kimi model (OpenAI compatible)
+    model = ChatOpenAI(  # ← 改这里
+        model="moonshot-v1-8k",
+        temperature=0,
+        api_key=os.getenv("MOONSHOT_API_KEY"),
+        base_url="https://api.moonshot.cn/v1"
     )
 
     # Create SQL toolkit with tools
@@ -71,7 +73,7 @@ def create_sql_agent():
 def main():
     """Main entry point for the SQL Agent CLI"""
     parser = argparse.ArgumentParser(
-        description="Text-to-SQL Agent powered by LangChain and Claude Sonnet 4.5",
+        description="Text-to-SQL Agent powered by LangChain and Kimi",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
